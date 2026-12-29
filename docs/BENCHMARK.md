@@ -178,7 +178,7 @@ Avoid reporting only the score of a single game. With 4–8 games, a single blun
 - Small samples dominate chess results; use repeated matches and report uncertainty.
 - LLM behaviour can change with harness version, provider load, reasoning mode and prompt wording; record all of them.
 - Latency includes harness/tool overhead in addition to model inference; compare latency within the same harness and setup.
-- The web UI and generated prompts are currently in Russian.
+- The web UI and generated prompts switch between English (default) and Russian; MCP/CLI tool output text is currently Russian only, and the English prompt includes a glossary of the key status phrases.
 - `start.cmd`/`start.ps1` target Windows; Linux/macOS users run the Python commands manually.
 - The server is designed for a single local user; it has no multi-tenant authentication beyond per-seat match tokens.
 - Engine analysis is intentionally not bundled; use your own offline pipeline and report its settings.

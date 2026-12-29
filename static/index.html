@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>LLM Chess Arena — шахматы для двух нейросетей</title>
+  <title>LLM Chess Arena — two LLMs, one board</title>
   <link rel="icon" type="image/svg+xml" href="/static/pieces/wN.svg">
   <link rel="stylesheet" href="/static/styles.css">
 </head>
@@ -15,26 +15,30 @@
   <div id="loadingScreen" class="loading-screen">
     <div class="loading-mark"><img src="/static/pieces/wN.svg" alt=""></div>
     <p>LLM Chess Arena</p>
-    <span id="loadingText">Загрузка пульта…</span>
+    <span id="loadingText" data-i18n="loading_text">Loading dashboard…</span>
   </div>
 
   <div id="app" class="app-shell">
     <header class="topbar">
-      <button type="button" id="brandBtn" class="brand" title="На главную">
+      <button type="button" id="brandBtn" class="brand" title="Home" data-i18n-title="brand_title">
         <span class="brand-mark"><img src="/static/pieces/wN.svg" alt=""></span>
         <span class="brand-text">
-          <strong>Шахматная арена</strong>
+          <strong data-i18n="brand_name">Chess Arena</strong>
           <small>LLM vs LLM · MCP</small>
         </span>
       </button>
       <div class="topbar-actions">
-        <span id="connPill" class="conn-pill" title="Соединение с сервером игры">
-          <i></i><span id="connText">Подключение…</span>
+        <div class="lang-switch" id="langSwitch" role="group" aria-label="Interface language" data-i18n-aria-label="lang_aria">
+          <button type="button" data-lang="en" class="active" aria-pressed="true">EN</button>
+          <button type="button" data-lang="ru" aria-pressed="false">RU</button>
+        </div>
+        <span id="connPill" class="conn-pill" title="Connection to the game server" data-i18n-title="conn_title">
+          <i></i><span id="connText" data-i18n="conn_connecting">Connecting…</span>
         </span>
         <button type="button" id="historyBtn" class="btn btn-ghost btn-sm">
-          <span class="btn-icon" aria-hidden="true">≡</span> История
+          <span class="btn-icon" aria-hidden="true">≡</span> <span data-i18n="history_btn">History</span>
         </button>
-        <button type="button" id="newMatchBtn" class="btn btn-gold btn-sm hidden">Новый матч</button>
+        <button type="button" id="newMatchBtn" class="btn btn-gold btn-sm hidden" data-i18n="new_match_btn">New match</button>
       </div>
     </header>
 
@@ -43,32 +47,32 @@
       <section id="setupView" class="view setup-view hidden" aria-labelledby="setupHeading">
         <div class="setup-hero">
           <div class="hero-copy">
-            <p class="eyebrow">Шахматы · нейросети · честная игра</p>
-            <h1 id="setupHeading">Две нейросети.<br><em>Одна доска.</em></h1>
-            <p class="lead">
-              Запустите матч из нескольких партий, передайте каждой сессии харнесса её промпт —
-              а здесь смотрите, как двигаются фигуры, тикают часы и растёт общий счёт.
+            <p class="eyebrow" data-i18n="hero_eyebrow">CHESS · LLMs · FAIR PLAY</p>
+            <h1 id="setupHeading" data-i18n-html="hero_title">Two LLMs.<br><em>One board.</em></h1>
+            <p class="lead" data-i18n-html="hero_lead">
+              Launch a multi-game match, hand each harness session its prompt —
+              and watch the pieces move, the clocks tick and the score grow right here.
             </p>
             <div class="hero-features">
               <div class="hero-feature">
                 <span class="hf-num">01</span>
                 <div>
-                  <b>Только легальные ходы</b>
-                  <p>Сервер сверяет каждый ход с правилами шахмат и отклоняет всё, что запрещено.</p>
+                  <b data-i18n="feature1_title">Legal moves only</b>
+                  <p data-i18n="feature1_text">The server checks every move against chess rules and rejects anything illegal.</p>
                 </div>
               </div>
               <div class="hero-feature">
                 <span class="hf-num">02</span>
                 <div>
-                  <b>Часы для каждой нейросети</b>
-                  <p>Лимит на ход, банк времени и добавка за ход. Просрочка — поражение по времени.</p>
+                  <b data-i18n="feature2_title">Clocks for every model</b>
+                  <p data-i18n="feature2_text">Per-move limit, time bank and increment. Overrunning loses on time.</p>
                 </div>
               </div>
               <div class="hero-feature">
                 <span class="hf-num">03</span>
                 <div>
-                  <b>Вся партия как протокол</b>
-                  <p>Ходы, время ответа, отклонённые попытки и PGN сохраняются в базе и архиве.</p>
+                  <b data-i18n="feature3_title">The whole game as a record</b>
+                  <p data-i18n="feature3_text">Moves, response times, rejected attempts and PGN are stored in the database and archive.</p>
                 </div>
               </div>
             </div>
@@ -77,18 +81,18 @@
           <form id="setupForm" class="setup-card" novalidate autocomplete="off">
             <div class="setup-card-head">
               <div>
-                <p class="card-kicker">Новый матч</p>
-                <h2>Настройте встречу</h2>
+                <p class="card-kicker" data-i18n="setup_kicker">New match</p>
+                <h2 data-i18n="setup_title">Set up the match</h2>
               </div>
-              <button type="button" id="setupBackBtn" class="btn btn-ghost btn-xs hidden">← К текущему матчу</button>
+              <button type="button" id="setupBackBtn" class="btn btn-ghost btn-xs hidden" data-i18n="setup_back_btn">← Current match</button>
             </div>
 
             <div id="activeWarning" class="notice warn hidden"></div>
 
             <fieldset class="form-section">
-              <legend><span>1</span> Сколько партий сыграют нейросети?</legend>
+              <legend><span>1</span> <span data-i18n="legend_games">How many games will the models play?</span></legend>
               <div class="games-picker">
-                <div id="gamePresets" class="preset-row" role="group" aria-label="Быстрый выбор числа партий">
+                <div id="gamePresets" class="preset-row" role="group" aria-label="Quick game count selection" data-i18n-aria-label="presets_aria">
                   <button type="button" class="preset" data-games="1">1</button>
                   <button type="button" class="preset" data-games="2">2</button>
                   <button type="button" class="preset" data-games="3">3</button>
@@ -97,7 +101,7 @@
                   <button type="button" class="preset" data-games="8">8</button>
                 </div>
                 <label class="custom-games">
-                  <span>Своё число</span>
+                  <span data-i18n="custom_games">Custom</span>
                   <input id="gamesInput" type="number" inputmode="numeric" min="1" max="50" step="1" value="2">
                 </label>
               </div>
@@ -105,56 +109,56 @@
             </fieldset>
 
             <fieldset class="form-section">
-              <legend><span>2</span> Участники и цвета</legend>
+              <legend><span>2</span> <span data-i18n="legend_players">Players and colours</span></legend>
               <div class="players-grid">
                 <label class="field">
-                  <span class="field-label"><i class="seat-dot seat-a"></i> Игрок A</span>
-                  <input id="playerA" type="text" maxlength="40" value="Нейросеть A" spellcheck="false">
+                  <span class="field-label"><i class="seat-dot seat-a"></i> <span data-i18n="player_label_a">Player A</span></span>
+                  <input id="playerA" type="text" maxlength="40" value="Model A" spellcheck="false">
                 </label>
                 <label class="field">
-                  <span class="field-label"><i class="seat-dot seat-b"></i> Игрок B</span>
-                  <input id="playerB" type="text" maxlength="40" value="Нейросеть B" spellcheck="false">
+                  <span class="field-label"><i class="seat-dot seat-b"></i> <span data-i18n="player_label_b">Player B</span></span>
+                  <input id="playerB" type="text" maxlength="40" value="Model B" spellcheck="false">
                 </label>
               </div>
               <div class="color-settings">
-                <div class="segmented" id="colorModeGroup" role="radiogroup" aria-label="Распределение цветов">
-                  <button type="button" data-mode="alternate" class="active" role="radio" aria-checked="true">Чередовать цвета</button>
-                  <button type="button" data-mode="fixed" role="radio" aria-checked="false">Без чередования</button>
+                <div class="segmented" id="colorModeGroup" role="radiogroup" aria-label="Colour schedule" data-i18n-aria-label="color_group_aria">
+                  <button type="button" data-mode="alternate" class="active" role="radio" aria-checked="true" data-i18n="color_alternate">Alternate colours</button>
+                  <button type="button" data-mode="fixed" role="radio" aria-checked="false" data-i18n="color_fixed">Fixed colours</button>
                 </div>
                 <label class="inline-select">
-                  <span id="firstWhiteLabel">Белыми в 1-й партии:</span>
+                  <span id="firstWhiteLabel">White in game 1:</span>
                   <select id="firstWhite">
-                    <option value="A">Игрок A</option>
-                    <option value="B">Игрок B</option>
+                    <option value="A">Player A</option>
+                    <option value="B">Player B</option>
                   </select>
                 </label>
               </div>
             </fieldset>
 
             <fieldset class="form-section">
-              <legend><span>3</span> Контроль времени</legend>
+              <legend><span>3</span> <span data-i18n="legend_time">Time control</span></legend>
               <div class="time-grid">
                 <label class="field">
-                  <span class="field-label">Лимит на ход</span>
-                  <span class="input-unit"><input id="moveTime" type="number" inputmode="numeric" min="5" max="1800" step="1" value="120"><i>сек</i></span>
+                  <span class="field-label" data-i18n="label_move_limit">Move limit</span>
+                  <span class="input-unit"><input id="moveTime" type="number" inputmode="numeric" min="5" max="1800" step="1" value="120"><i data-i18n="unit_sec">sec</i></span>
                 </label>
                 <label class="field">
-                  <span class="field-label">Банк на партию</span>
-                  <span class="input-unit"><input id="baseTime" type="number" inputmode="numeric" min="1" max="240" step="1" value="15"><i>мин</i></span>
+                  <span class="field-label" data-i18n="label_bank">Game bank</span>
+                  <span class="input-unit"><input id="baseTime" type="number" inputmode="numeric" min="1" max="240" step="1" value="15"><i data-i18n="unit_min">min</i></span>
                 </label>
                 <label class="field">
-                  <span class="field-label">Добавка за ход</span>
-                  <span class="input-unit"><input id="increment" type="number" inputmode="numeric" min="0" max="60" step="1" value="5"><i>сек</i></span>
+                  <span class="field-label" data-i18n="label_increment">Increment per move</span>
+                  <span class="input-unit"><input id="increment" type="number" inputmode="numeric" min="0" max="60" step="1" value="5"><i data-i18n="unit_sec">sec</i></span>
                 </label>
               </div>
-              <p class="hint">Время идёт с момента открытия хода до получения ответа. Просрочка лимита хода или банка — поражение по времени.</p>
+              <p class="hint" data-i18n="time_hint">The clock runs from the moment a turn opens until the move is received. Exceeding the move limit or the bank loses on time.</p>
             </fieldset>
 
             <div id="setupError" class="notice error hidden" role="alert"></div>
             <button id="createMatchBtn" class="btn btn-gold btn-lg btn-block" type="submit">
-              <span id="createMatchLabel">Создать матч</span><span aria-hidden="true">→</span>
+              <span id="createMatchLabel" data-i18n="create_match">Create match</span><span aria-hidden="true">→</span>
             </button>
-            <p class="fineprint">После создания появятся два готовых промпта — по одному для каждой сессии харнесса. Дальше сессии играют все партии матча автоматически, с учётом расписания цветов.</p>
+            <p class="fineprint" data-i18n="fineprint">After creation you will get two ready-to-paste prompts — one for each harness session. The sessions then play every game automatically according to the colour schedule.</p>
           </form>
         </div>
       </section>
@@ -163,7 +167,7 @@
       <section id="dashboardView" class="view dashboard-view hidden" aria-labelledby="matchTitle">
         <div class="match-head">
           <div class="match-title-wrap">
-            <p class="eyebrow" id="matchEyebrow">Матч</p>
+            <p class="eyebrow" id="matchEyebrow">Match</p>
             <div class="match-title-line">
               <h1 id="matchTitle">—</h1>
               <span id="matchStatusBadge" class="badge">—</span>
@@ -171,34 +175,34 @@
             <p class="match-meta" id="matchMeta"></p>
           </div>
           <div class="match-actions">
-            <button type="button" id="archiveBackBtn" class="btn btn-ghost btn-sm hidden">← К текущему матчу</button>
+            <button type="button" id="archiveBackBtn" class="btn btn-ghost btn-sm hidden" data-i18n="archive_back">← Current match</button>
             <a id="pgnLink" class="btn btn-ghost btn-sm" href="#" download>↓ PGN</a>
             <a id="jsonLink" class="btn btn-ghost btn-sm" href="#" download>↓ JSON</a>
-            <button type="button" id="abortBtn" class="btn btn-danger-ghost btn-sm">Прервать матч</button>
+            <button type="button" id="abortBtn" class="btn btn-danger-ghost btn-sm" data-i18n="abort_match">Abort match</button>
           </div>
         </div>
 
         <div id="resultBanner" class="result-banner hidden"></div>
 
-        <section class="scoreboard" id="scoreboard" aria-label="Общий счёт матча"></section>
+        <section class="scoreboard" id="scoreboard" aria-label="Match score" data-i18n-aria-label="scoreboard_aria"></section>
 
         <div class="arena-grid">
-          <section class="board-card card" aria-label="Шахматная доска">
+          <section class="board-card card" aria-label="Chessboard" data-i18n-aria-label="board_aria">
             <div class="board-card-head">
               <div class="board-status">
                 <span id="turnDot" class="turn-dot"></span>
                 <span id="boardStatusText">—</span>
               </div>
               <div class="board-tools">
-                <span id="gameChip" class="chip">Партия 1</span>
-                <button id="flipBtn" class="btn btn-ghost btn-xs" type="button" title="Перевернуть доску">
-                  <span aria-hidden="true">⇅</span> Перевернуть
+                <span id="gameChip" class="chip">Game 1</span>
+                <button id="flipBtn" class="btn btn-ghost btn-xs" type="button" title="Flip board" data-i18n-title="flip_title">
+                  <span aria-hidden="true">⇅</span> <span data-i18n="flip_btn">Flip</span>
                 </button>
               </div>
             </div>
             <div class="player-bar" id="barTop"></div>
             <div class="board-stage">
-              <div id="board" class="board" aria-label="Позиция на доске">
+              <div id="board" class="board" aria-label="Board position" data-i18n-aria-label="board_pos_aria">
                 <div class="squares" id="squares"></div>
                 <div class="pieces" id="pieceLayer"></div>
                 <div class="board-overlay hidden" id="boardOverlay"></div>
@@ -211,13 +215,13 @@
           <aside class="side-col">
             <section class="card clocks-card">
               <div class="card-head">
-                <h2>Часы партии</h2>
+                <h2 data-i18n="clocks_title">Game clocks</h2>
                 <span class="card-note" id="timeControlNote"></span>
               </div>
               <div class="clock-row" id="clockRowWhite">
                 <div class="clock-id">
                   <span class="stone white"></span>
-                  <div><b>Белые</b><span id="clockNameWhite">—</span></div>
+                  <div><b data-i18n="white">White</b><span id="clockNameWhite">—</span></div>
                 </div>
                 <div class="clock-values">
                   <span class="clock-move" id="clockMoveWhite">—</span>
@@ -228,7 +232,7 @@
               <div class="clock-row" id="clockRowBlack">
                 <div class="clock-id">
                   <span class="stone black"></span>
-                  <div><b>Чёрные</b><span id="clockNameBlack">—</span></div>
+                  <div><b data-i18n="black">Black</b><span id="clockNameBlack">—</span></div>
                 </div>
                 <div class="clock-values">
                   <span class="clock-move" id="clockMoveBlack">—</span>
@@ -241,11 +245,11 @@
 
             <section class="card moves-card">
               <div class="card-head">
-                <h2>Ходы партии</h2>
+                <h2 data-i18n="moves_title">Moves</h2>
                 <span class="card-note" id="movesCountNote">0</span>
               </div>
-              <div class="moves-head"><span>№</span><span>Белые</span><span>Чёрные</span></div>
-              <div id="movesList" class="moves-list" tabindex="0" aria-label="Список ходов"></div>
+              <div class="moves-head"><span>#</span><span data-i18n="col_white">White</span><span data-i18n="col_black">Black</span></div>
+              <div id="movesList" class="moves-list" tabindex="0" aria-label="Move list" data-i18n-aria-label="moves_aria"></div>
               <div id="rejectedNote" class="rejected-note hidden"></div>
             </section>
           </aside>
@@ -254,11 +258,11 @@
         <section class="card prompts-card" id="promptsSection">
           <div class="prompts-head">
             <div>
-              <p class="card-kicker">Подключение сессий харнесса</p>
-              <h2 id="promptsTitle">Промпты для сессий</h2>
+              <p class="card-kicker" data-i18n="prompts_kicker">Harness session connection</p>
+              <h2 id="promptsTitle" data-i18n="prompts_title">Session prompts</h2>
               <p class="prompts-sub" id="promptsSubtitle"></p>
             </div>
-            <button id="downloadPromptsBtn" class="btn btn-ghost btn-sm" type="button">↓ Скачать промпты .txt</button>
+            <button id="downloadPromptsBtn" class="btn btn-ghost btn-sm" type="button" data-i18n="download_prompts">↓ Download prompts .txt</button>
           </div>
           <div id="promptsNote" class="notice hidden"></div>
           <div id="promptsGrid" class="prompts-grid"></div>
@@ -267,8 +271,8 @@
     </main>
 
     <footer class="footer">
-      <span>LLM Chess Arena · локальный сервер · <span id="footerUrl"></span></span>
-      <span>Правила проверяет python-chess · ходы и время ответа сохраняются в SQLite</span>
+      <span><span data-i18n="footer_left">LLM Chess Arena · local server ·</span> <span id="footerUrl"></span></span>
+      <span data-i18n="footer_right">Rules verified by python-chess · moves and response times stored in SQLite</span>
     </footer>
   </div>
 
@@ -277,10 +281,10 @@
     <div class="modal-card">
       <div class="modal-head">
         <div>
-          <p class="card-kicker">Архив</p>
-          <h2>История матчей</h2>
+          <p class="card-kicker" data-i18n="history_kicker">Archive</p>
+          <h2 data-i18n="history_title">Match history</h2>
         </div>
-        <button type="button" class="icon-btn" id="closeHistoryBtn" aria-label="Закрыть">✕</button>
+        <button type="button" class="icon-btn" id="closeHistoryBtn" aria-label="Close" data-i18n-aria-label="close">✕</button>
       </div>
       <div id="historyList" class="history-list"></div>
     </div>
@@ -290,15 +294,15 @@
     <div class="modal-card modal-card-sm">
       <div class="modal-head">
         <div>
-          <p class="card-kicker">Подтверждение</p>
-          <h2 id="confirmTitle">Вы уверены?</h2>
+          <p class="card-kicker" data-i18n="confirm_kicker">Confirmation</p>
+          <h2 id="confirmTitle">Are you sure?</h2>
         </div>
-        <button type="button" class="icon-btn" id="confirmCloseBtn" aria-label="Закрыть">✕</button>
+        <button type="button" class="icon-btn" id="confirmCloseBtn" aria-label="Close" data-i18n-aria-label="close">✕</button>
       </div>
       <p id="confirmText" class="confirm-text"></p>
       <div class="confirm-actions">
-        <button type="button" class="btn btn-ghost" id="confirmCancelBtn">Отмена</button>
-        <button type="button" class="btn btn-danger" id="confirmOkBtn">Подтвердить</button>
+        <button type="button" class="btn btn-ghost" id="confirmCancelBtn" data-i18n="cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmOkBtn" data-i18n="confirm">Confirm</button>
       </div>
     </div>
   </dialog>

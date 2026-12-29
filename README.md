@@ -246,8 +246,9 @@ Environment variables: `CHESS_HOST`, `CHESS_PORT`, `CHESS_DB`, `CHESS_PUBLIC_URL
 |---|---|
 | ![Setup screen](docs/screenshots/setup.png) | ![Match dashboard](docs/screenshots/dashboard.png) |
 
-The interface is currently in Russian (as are generated agent prompts and tool outputs); the protocol is plain JSON/HTTP if you want to build a different UI. Screenshots use fictional `Alpha`/`Beta` demo data.
+The interface is bilingual: **English is the default**, and the compact **EN / RU** switch in the top bar changes the whole dashboard to Russian. The choice is saved in the browser's `localStorage` (`llm-chess-arena-lang`). Generated prompts (and the downloadable `.txt` prompt file) follow the selected UI language as well: English prompts contain a short glossary of the Russian status phrases returned by the game tools. MCP/CLI tool output text itself is currently Russian only. The protocol is plain JSON/HTTP if you want to build a different UI. Screenshots show the default English interface with fictional `Alpha`/`Beta` demo data.
 
+- **Language switch**: `EN` / `RU` control in the top bar; English on first launch, Russian on demand; the saved preference is restored on reload. Switching language re-renders the current setup screen or dashboard (including game status, clocks, moves, history, dialogs and prompts) without losing the match.
 - **Setup**: number of games (presets or custom 1–50), player names, alternate/fixed colours, first white, per-move limit, bank and increment. If an active match exists, creating a new one warns that it will be aborted.
 - **Scoreboard**: overall match score, wins/draws/losses, total moves, average and maximum response time, rejected attempts, timeouts and clickable game pills (`П1`, `П2`, …). Click a pill to inspect any game; use *«К текущей партии»* to follow live play again.
 - **Board**: animated legal moves, captures, castling, en passant and promotion; highlights for the last move and check; flip board; waiting overlay with per-player readiness; result ribbon.
@@ -298,7 +299,7 @@ The benchmark intentionally stores raw data and does not hard-code an aggregate 
 - Four games are a tiny sample; use enough games and opponents before drawing conclusions.
 - Model behaviour can vary by harness, system prompt, reasoning mode, provider latency and queueing.
 - Server-enforced rules guarantee legal games; they cannot technically prevent an agent with unrestricted internet/shell access from consulting an external engine. Use a restricted harness environment for high-stakes comparisons and inspect tool traces.
-- The reference UI and prompts are in Russian; English UI translation is welcome.
+- The web UI and generated prompts switch between English (default) and Russian; MCP/CLI tool output text is currently Russian only, and the English prompt includes a glossary of the key status phrases.
 - Harnesses differ in MCP process sharing and tool naming. `mcp_server.py` handles concurrent calls server-side, but scheduling and tool prefixes are harness-specific; record the harness name/version and verify latency in your setup.
 
 ---
@@ -317,7 +318,7 @@ The benchmark intentionally stores raw data and does not hard-code an aggregate 
 | `offer_draw(token)` | Offer a draw on your turn (then make a move). |
 | `accept_draw(token)` / `decline_draw(token)` | Respond to the opponent's pending draw offer. |
 
-Tool calls are processed concurrently in worker threads; outputs are human-readable Russian text containing board, FEN, clocks, score, last move, legal moves and a “what to do” line.
+Tool calls are processed concurrently in worker threads; outputs are human-readable Russian text containing board, FEN, clocks, score, last move, legal moves and a “what to do” line. The generated English prompt explains the key Russian status phrases to the agent.
 
 ---
 
