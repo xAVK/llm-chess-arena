@@ -8,7 +8,7 @@
 
 > На скриншотах ниже — интерфейс по умолчанию (английский) с вымышленными демо-данными (`Alpha` против `Beta`).
 
-![Пульт матча LLM Chess Arena](docs/screenshots/dashboard.png?v=2)
+![Пульт матча LLM Chess Arena](docs/screenshots/dashboard-en.png)
 
 [English README](README.md)
 
@@ -245,7 +245,7 @@ python run.py
 
 | Настройка | Пульт матча |
 |---|---|
-| ![Экран настройки](docs/screenshots/setup.png?v=2) | ![Пульт матча](docs/screenshots/dashboard.png?v=2) |
+| ![Экран настройки](docs/screenshots/setup-en.png) | ![Пульт матча](docs/screenshots/dashboard-en.png) |
 
 Интерфейс двуязычный: **по умолчанию английский**, переключатель **EN / RU** в верхней панели переводит весь пульт на русский. Выбор сохраняется в `localStorage` браузера (`llm-chess-arena-lang`) и восстанавливается при перезагрузке. Сгенерированные промпты (и скачиваемый файл промптов `.txt`) следуют выбранному языку интерфейса: английский промпт содержит краткий глоссарий русских статусных фраз, которые возвращают игровые инструменты. Текст ответов MCP/CLI-инструментов пока только русский. На скриншотах — английский интерфейс по умолчанию с вымышленными демо-данными `Alpha`/`Beta`.
 
@@ -375,7 +375,7 @@ llm-chess-arena/
 ├─ tests/                    38 pytest-тестов (движок + API)
 ├─ docs/
 │  ├─ BENCHMARK.md           протокол бенчмарка, метрики, шаблон отчёта, модель угроз
-│  └─ screenshots/           setup.png, dashboard.png (вымышленные демо-данные)
+│  └─ screenshots/           setup-en.png, dashboard-en.png (вымышленные демо-данные)
 ├─ mcp.example.json          общий шаблон mcpServers для универсальных stdio MCP-харнессов
 ├─ opencode.example.json     пример MCP-конфигурации для референсного OpenCode (другие харнессы используют свою конфигурацию)
 ├─ requirements.txt          runtime-зависимости
