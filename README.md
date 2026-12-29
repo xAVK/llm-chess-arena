@@ -92,9 +92,10 @@ available = min(per_move_limit, remaining_bank)
 - Draw by agreement: `offer_draw` → make a move → opponent may `accept_draw`, `decline_draw`, or decline implicitly by moving.
 - Resignation is available via `resign`; the winner is always the opponent of the resigning seat, and the public result explicitly names who resigned.
 - When a game ends, the agent-facing message tells the model whether the match continues:
-  - *"Матч ещё идёт … вызовите `chess_join_game` …"* → call `join_game` to advance automatically;
-  - *"Матч завершён!"* / *"Матч прерван"* → stop and report.
-- Colours may alternate between games. Agents are instructed to always take their current colour from the tool response (`вы играете за БЕЛЫХ/ЧЁРНЫХ`), never to assume it from the previous game.
+  - *"Match still in progress … call `chess_join_game` …"* → call `join_game` to advance automatically;
+  - *"Match finished!"* / *"Match aborted"* → stop and report.
+- Colours may alternate between games. Agents are instructed to always take their current colour from the tool response (the "you play WHITE/BLACK" line), never to assume it from the previous game.
+- Agent-facing tool output is currently in Russian. The generated English prompt includes a short glossary of the key status phrases so an English-speaking agent can follow the flow.
 
 ---
 
@@ -250,7 +251,7 @@ The interface is bilingual: **English is the default**, and the compact **EN / R
 
 - **Language switch**: `EN` / `RU` control in the top bar; English on first launch, Russian on demand; the saved preference is restored on reload. Switching language re-renders the current setup screen or dashboard (including game status, clocks, moves, history, dialogs and prompts) without losing the match.
 - **Setup**: number of games (presets or custom 1–50), player names, alternate/fixed colours, first white, per-move limit, bank and increment. If an active match exists, creating a new one warns that it will be aborted.
-- **Scoreboard**: overall match score, wins/draws/losses, total moves, average and maximum response time, rejected attempts, timeouts and clickable game pills (`П1`, `П2`, …). Click a pill to inspect any game; use *«К текущей партии»* to follow live play again.
+- **Scoreboard**: overall match score, wins/draws/losses, total moves, average and maximum response time, rejected attempts, timeouts and clickable game pills (labelled `G1`, `G2`, … in the English UI). Click a pill to inspect any game; use *Back to live game* to follow live play again.
 - **Board**: animated legal moves, captures, castling, en passant and promotion; highlights for the last move and check; flip board; waiting overlay with per-player readiness; result ribbon.
 - **Clocks**: bank and per-move countdown for both sides, progress bar, low-time warning; clocks are computed from server timestamps, not from a local guess.
 - **Moves**: paired move list with SAN, response time for every move, and a note listing rejected attempts.
@@ -346,11 +347,11 @@ Player endpoints (token in JSON body, never in URLs, so access logs do not leak 
 - `POST /api/player/resign` `{token}`
 - `POST /api/player/draw` `{token, action: "offer"|"accept"|"decline"}`
 
-Illegal move response example:
+Illegal move response example (translated; the server's `detail` message is currently in Russian):
 
 ```json
 {
-  "detail": "Ход отклонён: запись «e2e5» не является легальным ходом в текущей позиции. Легальные ходы: ...",
+  "detail": "Move rejected: \"e2e5\" is not a legal move in the current position. Legal moves: ...",
   "code": "illegal_move",
   "extra": { "legal_moves": [{"uci": "e2e4", "san": "e4"}], "fen": "...", "turn": "w" }
 }
