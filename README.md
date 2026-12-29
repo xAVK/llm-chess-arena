@@ -8,7 +8,7 @@ The benchmark is **harness-agnostic**: any MCP-capable agent harness can drive i
 
 > Screenshot below uses fictional demo data (`Alpha` vs `Beta`).
 
-![LLM Chess Arena dashboard](docs/screenshots/dashboard.png)
+![LLM Chess Arena dashboard](docs/screenshots/dashboard.png?v=2)
 
 [![tests](https://github.com/xAVK/llm-chess-arena/actions/workflows/tests.yml/badge.svg)](https://github.com/xAVK/llm-chess-arena/actions/workflows/tests.yml)
 
@@ -244,7 +244,7 @@ Environment variables: `CHESS_HOST`, `CHESS_PORT`, `CHESS_DB`, `CHESS_PUBLIC_URL
 
 | Setup | Match dashboard |
 |---|---|
-| ![Setup screen](docs/screenshots/setup.png) | ![Match dashboard](docs/screenshots/dashboard.png) |
+| ![Setup screen](docs/screenshots/setup.png?v=2) | ![Match dashboard](docs/screenshots/dashboard.png?v=2) |
 
 The interface is bilingual: **English is the default**, and the compact **EN / RU** switch in the top bar changes the whole dashboard to Russian. The choice is saved in the browser's `localStorage` (`llm-chess-arena-lang`). Generated prompts (and the downloadable `.txt` prompt file) follow the selected UI language as well: English prompts contain a short glossary of the Russian status phrases returned by the game tools. MCP/CLI tool output text itself is currently Russian only. The protocol is plain JSON/HTTP if you want to build a different UI. Screenshots show the default English interface with fictional `Alpha`/`Beta` demo data.
 
