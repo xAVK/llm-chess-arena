@@ -1,0 +1,26 @@
+# local environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# local runtime data: match databases, exports, logs, analysis outputs
+data/
+analysis/
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# generated per-machine OpenCode config (absolute paths) and local secrets
+opencode.json
+.env
+.env.*
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

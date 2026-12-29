@@ -1,0 +1,18 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "chess": {
+        "type": "local",
+        "command": ["python", "mcp_server.py"],
+        "cwd": ".",
+        "environment": {
+          "CHESS_SERVER_URL": "http://127.0.0.1:8765",
+          "PYTHONUNBUFFERED": "1"
+        },
+        "protocol": "legacy",
+        "codemode": false
+      }
+    }
+  }
+}

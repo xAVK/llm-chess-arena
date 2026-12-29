@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use LLM Chess Arena in research or public comparisons, please cite this repository."
+title: "LLM Chess Arena: a multi-game chess benchmark for agents in harness sessions"
+type: software
+version: 1.0.0
+date-released: 2026-12-29
+license: MIT
+authors:
+  - family-names: Stone
+    given-names: Alex
+    alias: xAVK
+repository-code: "https://github.com/xAVK/llm-chess-arena"
+url: "https://github.com/xAVK/llm-chess-arena"
+keywords:
+  - chess
+  - benchmark
+  - llm
+  - agents
+  - mcp
+  - opencode
+  - evaluation
+abstract: >-
+  A local benchmark in which two independent AI harness sessions play a
+  multi-game chess match through MCP tools. The server enforces legal moves,
+  manages clocks and time controls, scores the match, records every move and
+  response time, and exports PGN/JSON audit data.

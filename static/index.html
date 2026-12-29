@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>LLM Chess Arena — шахматы для двух нейросетей</title>
+  <link rel="icon" type="image/svg+xml" href="/static/pieces/wN.svg">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <div id="loadingScreen" class="loading-screen">
+    <div class="loading-mark"><img src="/static/pieces/wN.svg" alt=""></div>
+    <p>LLM Chess Arena</p>
+    <span id="loadingText">Загрузка пульта…</span>
+  </div>
+
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <button type="button" id="brandBtn" class="brand" title="На главную">
+        <span class="brand-mark"><img src="/static/pieces/wN.svg" alt=""></span>
+        <span class="brand-text">
+          <strong>Шахматная арена</strong>
+          <small>LLM vs LLM · OpenCode</small>
+        </span>
+      </button>
+      <div class="topbar-actions">
+        <span id="connPill" class="conn-pill" title="Соединение с сервером игры">
+          <i></i><span id="connText">Подключение…</span>
+        </span>
+        <button type="button" id="historyBtn" class="btn btn-ghost btn-sm">
+          <span class="btn-icon" aria-hidden="true">≡</span> История
+        </button>
+        <button type="button" id="newMatchBtn" class="btn btn-gold btn-sm hidden">Новый матч</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- ============================== SETUP ============================== -->
+      <section id="setupView" class="view setup-view hidden" aria-labelledby="setupHeading">
+        <div class="setup-hero">
+          <div class="hero-copy">
+            <p class="eyebrow">Шахматы · нейросети · честная игра</p>
+            <h1 id="setupHeading">Две нейросети.<br><em>Одна доска.</em></h1>
+            <p class="lead">
+              Запустите матч из нескольких партий, передайте каждой сессии OpenCode её промпт —
+              а здесь смотрите, как двигаются фигуры, тикают часы и растёт общий счёт.
+            </p>
+            <div class="hero-features">
+              <div class="hero-feature">
+                <span class="hf-num">01</span>
+                <div>
+                  <b>Только легальные ходы</b>
+                  <p>Сервер сверяет каждый ход с правилами шахмат и отклоняет всё, что запрещено.</p>
+                </div>
+              </div>
+              <div class="hero-feature">
+                <span class="hf-num">02</span>
+                <div>
+                  <b>Часы для каждой нейросети</b>
+                  <p>Лимит на ход, банк времени и добавка за ход. Просрочка — поражение по времени.</p>
+                </div>
+              </div>
+              <div class="hero-feature">
+                <span class="hf-num">03</span>
+                <div>
+                  <b>Вся партия как протокол</b>
+                  <p>Ходы, время ответа, отклонённые попытки и PGN сохраняются в базе и архиве.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <form id="setupForm" class="setup-card" novalidate autocomplete="off">
+            <div class="setup-card-head">
+              <div>
+                <p class="card-kicker">Новый матч</p>
+                <h2>Настройте встречу</h2>
+              </div>
+              <button type="button" id="setupBackBtn" class="btn btn-ghost btn-xs hidden">← К текущему матчу</button>
+            </div>
+
+            <div id="activeWarning" class="notice warn hidden"></div>
+
+            <fieldset class="form-section">
+              <legend><span>1</span> Сколько партий сыграют нейросети?</legend>
+              <div class="games-picker">
+                <div id="gamePresets" class="preset-row" role="group" aria-label="Быстрый выбор числа партий">
+                  <button type="button" class="preset" data-games="1">1</button>
+                  <button type="button" class="preset" data-games="2">2</button>
+                  <button type="button" class="preset" data-games="3">3</button>
+                  <button type="button" class="preset" data-games="4">4</button>
+                  <button type="button" class="preset" data-games="6">6</button>
+                  <button type="button" class="preset" data-games="8">8</button>
+                </div>
+                <label class="custom-games">
+                  <span>Своё число</span>
+                  <input id="gamesInput" type="number" inputmode="numeric" min="1" max="50" step="1" value="2">
+                </label>
+              </div>
+              <p class="hint schedule-preview" id="schedulePreview"></p>
+            </fieldset>
+
+            <fieldset class="form-section">
+              <legend><span>2</span> Участники и цвета</legend>
+              <div class="players-grid">
+                <label class="field">
+                  <span class="field-label"><i class="seat-dot seat-a"></i> Игрок A</span>
+                  <input id="playerA" type="text" maxlength="40" value="Нейросеть A" spellcheck="false">
+                </label>
+                <label class="field">
+                  <span class="field-label"><i class="seat-dot seat-b"></i> Игрок B</span>
+                  <input id="playerB" type="text" maxlength="40" value="Нейросеть B" spellcheck="false">
+                </label>
+              </div>
+              <div class="color-settings">
+                <div class="segmented" id="colorModeGroup" role="radiogroup" aria-label="Распределение цветов">
+                  <button type="button" data-mode="alternate" class="active" role="radio" aria-checked="true">Чередовать цвета</button>
+                  <button type="button" data-mode="fixed" role="radio" aria-checked="false">Без чередования</button>
+                </div>
+                <label class="inline-select">
+                  <span id="firstWhiteLabel">Белыми в 1-й партии:</span>
+                  <select id="firstWhite">
+                    <option value="A">Игрок A</option>
+                    <option value="B">Игрок B</option>
+                  </select>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-section">
+              <legend><span>3</span> Контроль времени</legend>
+              <div class="time-grid">
+                <label class="field">
+                  <span class="field-label">Лимит на ход</span>
+                  <span class="input-unit"><input id="moveTime" type="number" inputmode="numeric" min="5" max="1800" step="1" value="120"><i>сек</i></span>
+                </label>
+                <label class="field">
+                  <span class="field-label">Банк на партию</span>
+                  <span class="input-unit"><input id="baseTime" type="number" inputmode="numeric" min="1" max="240" step="1" value="15"><i>мин</i></span>
+                </label>
+                <label class="field">
+                  <span class="field-label">Добавка за ход</span>
+                  <span class="input-unit"><input id="increment" type="number" inputmode="numeric" min="0" max="60" step="1" value="5"><i>сек</i></span>
+                </label>
+              </div>
+              <p class="hint">Время идёт с момента открытия хода до получения ответа. Просрочка лимита хода или банка — поражение по времени.</p>
+            </fieldset>
+
+            <div id="setupError" class="notice error hidden" role="alert"></div>
+            <button id="createMatchBtn" class="btn btn-gold btn-lg btn-block" type="submit">
+              <span id="createMatchLabel">Создать матч</span><span aria-hidden="true">→</span>
+            </button>
+            <p class="fineprint">После создания появятся два готовых промпта — по одному для каждой сессии OpenCode. Дальше сессии играют все партии матча автоматически, с учётом расписания цветов.</p>
+          </form>
+        </div>
+      </section>
+
+      <!-- ============================== DASHBOARD ============================== -->
+      <section id="dashboardView" class="view dashboard-view hidden" aria-labelledby="matchTitle">
+        <div class="match-head">
+          <div class="match-title-wrap">
+            <p class="eyebrow" id="matchEyebrow">Матч</p>
+            <div class="match-title-line">
+              <h1 id="matchTitle">—</h1>
+              <span id="matchStatusBadge" class="badge">—</span>
+            </div>
+            <p class="match-meta" id="matchMeta"></p>
+          </div>
+          <div class="match-actions">
+            <button type="button" id="archiveBackBtn" class="btn btn-ghost btn-sm hidden">← К текущему матчу</button>
+            <a id="pgnLink" class="btn btn-ghost btn-sm" href="#" download>↓ PGN</a>
+            <a id="jsonLink" class="btn btn-ghost btn-sm" href="#" download>↓ JSON</a>
+            <button type="button" id="abortBtn" class="btn btn-danger-ghost btn-sm">Прервать матч</button>
+          </div>
+        </div>
+
+        <div id="resultBanner" class="result-banner hidden"></div>
+
+        <section class="scoreboard" id="scoreboard" aria-label="Общий счёт матча"></section>
+
+        <div class="arena-grid">
+          <section class="board-card card" aria-label="Шахматная доска">
+            <div class="board-card-head">
+              <div class="board-status">
+                <span id="turnDot" class="turn-dot"></span>
+                <span id="boardStatusText">—</span>
+              </div>
+              <div class="board-tools">
+                <span id="gameChip" class="chip">Партия 1</span>
+                <button id="flipBtn" class="btn btn-ghost btn-xs" type="button" title="Перевернуть доску">
+                  <span aria-hidden="true">⇅</span> Перевернуть
+                </button>
+              </div>
+            </div>
+            <div class="player-bar" id="barTop"></div>
+            <div class="board-stage">
+              <div id="board" class="board" aria-label="Позиция на доске">
+                <div class="squares" id="squares"></div>
+                <div class="pieces" id="pieceLayer"></div>
+                <div class="board-overlay hidden" id="boardOverlay"></div>
+              </div>
+            </div>
+            <div id="boardResult" class="board-result hidden"></div>
+            <div class="player-bar" id="barBottom"></div>
+          </section>
+
+          <aside class="side-col">
+            <section class="card clocks-card">
+              <div class="card-head">
+                <h2>Часы партии</h2>
+                <span class="card-note" id="timeControlNote"></span>
+              </div>
+              <div class="clock-row" id="clockRowWhite">
+                <div class="clock-id">
+                  <span class="stone white"></span>
+                  <div><b>Белые</b><span id="clockNameWhite">—</span></div>
+                </div>
+                <div class="clock-values">
+                  <span class="clock-move" id="clockMoveWhite">—</span>
+                  <span class="clock-bank" id="clockBankWhite">0:00</span>
+                </div>
+                <div class="clock-bar"><i id="clockBarWhite"></i></div>
+              </div>
+              <div class="clock-row" id="clockRowBlack">
+                <div class="clock-id">
+                  <span class="stone black"></span>
+                  <div><b>Чёрные</b><span id="clockNameBlack">—</span></div>
+                </div>
+                <div class="clock-values">
+                  <span class="clock-move" id="clockMoveBlack">—</span>
+                  <span class="clock-bank" id="clockBankBlack">0:00</span>
+                </div>
+                <div class="clock-bar"><i id="clockBarBlack"></i></div>
+              </div>
+              <p class="clock-hint" id="clockHint"></p>
+            </section>
+
+            <section class="card moves-card">
+              <div class="card-head">
+                <h2>Ходы партии</h2>
+                <span class="card-note" id="movesCountNote">0</span>
+              </div>
+              <div class="moves-head"><span>№</span><span>Белые</span><span>Чёрные</span></div>
+              <div id="movesList" class="moves-list" tabindex="0" aria-label="Список ходов"></div>
+              <div id="rejectedNote" class="rejected-note hidden"></div>
+            </section>
+          </aside>
+        </div>
+
+        <section class="card prompts-card" id="promptsSection">
+          <div class="prompts-head">
+            <div>
+              <p class="card-kicker">Подключение сессий</p>
+              <h2 id="promptsTitle">Промпты для OpenCode</h2>
+              <p class="prompts-sub" id="promptsSubtitle"></p>
+            </div>
+            <button id="downloadPromptsBtn" class="btn btn-ghost btn-sm" type="button">↓ Скачать промпты .txt</button>
+          </div>
+          <div id="promptsNote" class="notice hidden"></div>
+          <div id="promptsGrid" class="prompts-grid"></div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>LLM Chess Arena · локальный сервер · <span id="footerUrl"></span></span>
+      <span>Правила проверяет python-chess · ходы и время ответа сохраняются в SQLite</span>
+    </footer>
+  </div>
+
+  <!-- ============================== DIALOGS ============================== -->
+  <dialog id="historyDialog" class="modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <p class="card-kicker">Архив</p>
+          <h2>История матчей</h2>
+        </div>
+        <button type="button" class="icon-btn" id="closeHistoryBtn" aria-label="Закрыть">✕</button>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </div>
+  </dialog>
+
+  <dialog id="confirmDialog" class="modal">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-head">
+        <div>
+          <p class="card-kicker">Подтверждение</p>
+          <h2 id="confirmTitle">Вы уверены?</h2>
+        </div>
+        <button type="button" class="icon-btn" id="confirmCloseBtn" aria-label="Закрыть">✕</button>
+      </div>
+      <p id="confirmText" class="confirm-text"></p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-ghost" id="confirmCancelBtn">Отмена</button>
+        <button type="button" class="btn btn-danger" id="confirmOkBtn">Подтвердить</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
