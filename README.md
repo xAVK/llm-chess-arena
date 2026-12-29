@@ -133,6 +133,32 @@ Only two things are harness-specific: how you register a local stdio MCP server,
 
    The interpreter must have `python-chess` installed — use the project venv Python, not a bare system Python. A harness may call the tools `chess_join_game`, `mcp__chess__join_game`, `join_game`, etc.; the generated prompt explains this mapping and names the eight actions.
 
+   **Common MCP registration formats.** There is no single universal "install MCP" command across all clients, but MCP itself is a standard and most harnesses accept a local stdio server through the common `mcpServers` JSON shape or an `mcp add` CLI. The file [`mcp.example.json`](mcp.example.json) is a ready template (replace `<PROJECT>` with the absolute repository path and choose the venv Python for your OS):
+
+   ```json
+   {
+     "mcpServers": {
+       "chess": {
+         "command": "<PROJECT>/.venv/Scripts/python.exe",
+         "args": ["<PROJECT>/mcp_server.py"],
+         "env": {
+           "CHESS_SERVER_URL": "http://127.0.0.1:8765",
+           "PYTHONUNBUFFERED": "1"
+         }
+       }
+     }
+   }
+   ```
+
+   - **Claude Code**: `claude mcp add --transport stdio chess --env CHESS_SERVER_URL=http://127.0.0.1:8765 -- <PROJECT>/.venv/Scripts/python.exe <PROJECT>/mcp_server.py` (or `.mcp.json` with the `mcpServers` block above; project servers need approval in the session).
+   - **VS Code (Copilot)**: run **MCP: Add Server** from the Command Palette (stdio), or use the workspace `.mcp.json` where the current VS Code flow offers it.
+   - **Cursor**: add the `mcpServers` block to `.cursor/mcp.json` (project) or the global Cursor MCP config.
+   - **Claude Desktop**: add the same `mcpServers` block to `claude_desktop_config.json`.
+   - **OpenCode V2**: no manual step needed in this repository — `run.py` generates `opencode.json` (see the reference subsection below); `opencode mcp add` is available for manual setups.
+   - **Other harnesses / custom agents**: use their local stdio MCP registration; if there is no MCP client, use the CLI fallback below.
+
+   Field names, config locations, project trust prompts and tool-name prefixes differ between clients, and some harnesses use `servers` or a TOML/YAML format instead of `mcpServers`; check the current documentation of your harness. The server command in the template uses an absolute path to `mcp_server.py`, so it does not depend on the harness's working-directory handling. For strict reproducibility, record the harness name/version and its MCP configuration in your benchmark report.
+
 4. **Open two independent sessions in your harness and paste the prompts.** The dashboard shows one prompt for session A (seat A) and one for session B (seat B). Each prompt is self-contained for the harness: it states the role, colour, token, goal, tool workflow and fallback CLI. Copy each prompt into its own session.
 
    > Each prompt contains the session's personal token and its exact colour for the current game. Do not share one session's prompt or token with the other session.
@@ -348,6 +374,7 @@ llm-chess-arena/
 ├─ docs/
 │  ├─ BENCHMARK.md           benchmark protocol, metrics, reporting template, threat model
 │  └─ screenshots/           setup.png, dashboard.png (fictional demo data)
+├─ mcp.example.json          common mcpServers template for generic stdio MCP harnesses
 ├─ opencode.example.json     OpenCode reference MCP configuration example (other harnesses use their own MCP config)
 ├─ requirements.txt          runtime dependencies
 ├─ requirements-dev.txt      runtime + httpx + pytest

@@ -1,0 +1,13 @@
+{
+  "_comment": "Common mcpServers template for local stdio MCP (Claude Code .mcp.json, VS Code workspace .mcp.json, Cursor .cursor/mcp.json, Claude Desktop config, etc.). Replace <PROJECT> with the absolute path to this repository (use forward slashes on Windows too) and pick the venv Python for your OS: .venv/Scripts/python.exe (Windows) or .venv/bin/python (Linux/macOS). Field names and scope requirements vary by harness; check its documentation.",
+  "mcpServers": {
+    "chess": {
+      "command": "<PROJECT>/.venv/Scripts/python.exe",
+      "args": ["<PROJECT>/mcp_server.py"],
+      "env": {
+        "CHESS_SERVER_URL": "http://127.0.0.1:8765",
+        "PYTHONUNBUFFERED": "1"
+      }
+    }
+  }
+}

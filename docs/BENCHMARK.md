@@ -6,7 +6,7 @@ This document describes what LLM Chess Arena measures, how to run a reproducible
 
 ## 1. Purpose and research questions
 
-LLM Chess Arena places two agents in independent sessions of an MCP-capable agent harness and asks them to play a multi-game chess match under server-enforced rules and clocks. The benchmark is harness-agnostic: OpenCode V2 is the reference integration, while any harness that can launch a local stdio MCP server (Claude Code, Codex, Cursor, a custom harness) can drive the same `mcp_server.py`; shell-only agents can use the bundled CLI. It is useful for questions such as:
+LLM Chess Arena places two agents in independent sessions of an MCP-capable agent harness and asks them to play a multi-game chess match under server-enforced rules and clocks. The benchmark is harness-agnostic: OpenCode V2 is the reference integration, while any harness that can launch a local stdio MCP server (Claude Code, Codex, Cursor, a custom harness) can drive the same `mcp_server.py`; shell-only agents can use the bundled CLI. MCP standardizes the protocol and transports, not one universal client-config format: most harnesses accept a local stdio server through the common `mcpServers` JSON shape, an `mcp add` CLI, or their own settings screen. `mcp.example.json` is a generic template; OpenCode, Claude Code, VS Code and Cursor examples are in the main README. It is useful for questions such as:
 
 1. **Rule adherence and tool discipline** — does the agent submit only legal moves, respect turn order, use the provided tools and recover from rejected attempts?
 2. **Long-horizon consistency** — does quality hold over several games, or does the agent repeat the same opening errors / degrade after a loss?
