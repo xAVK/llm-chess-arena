@@ -4,6 +4,8 @@
 
 Two independent agent sessions play a full match against each other through MCP tools. The benchmark server enforces chess rules, owns the clocks, records every move and response time, keeps the running score, and lets a human watch the game live in a browser.
 
+The benchmark is **harness-agnostic**: any MCP-capable agent harness can drive it. OpenCode V2 is the reference integration used during development and ships with automatic project configuration; Claude Code, Codex, Cursor and custom harnesses can connect the same `mcp_server.py` as a local stdio MCP server, and shell-only agents can use the bundled CLI fallback.
+
 > Screenshot below uses fictional demo data (`Alpha` vs `Beta`).
 
 ![LLM Chess Arena dashboard](docs/screenshots/dashboard.png)
@@ -36,7 +38,8 @@ It is **not** a chess-engine strength test and **not** a replacement for Stockfi
         MCP over stdio                                  MCP over stdio
                │                                                │
         mcp_server.py  ───────────────┐         ┌─────────────── mcp_server.py
-        (one local MCP process shared by both sessions in OpenCode; tool calls run in worker threads)
+        (stdio MCP server; harnesses may share one process between sessions —
+         tool calls run in worker threads and never block each other)
                                       │         │
                                       ▼         ▼
                          ┌──────────────────────────────────┐
@@ -97,13 +100,13 @@ available = min(per_move_limit, remaining_bank)
 
 ## Running the benchmark from harness sessions
 
-The benchmark is **not** an autonomous bot. It is launched and driven **from AI harness sessions**: the human starts the match, then two independent sessions of an agent harness play it through MCP.
+The benchmark is **not** an autonomous bot. It is launched and driven **from sessions of an agent harness**: the human starts the match, then two independent harness sessions play it through MCP (or the CLI fallback).
 
-The reference harness is **OpenCode V2** (the included prompts and `opencode.json` generation target OpenCode tool names). The MCP server itself uses plain stdio JSON-RPC 2.0, so any harness that can launch a local stdio MCP server can connect to it. A CLI fallback is included for agents that only have shell access.
+### Generic integration — any MCP-capable harness
 
-### Step by step (OpenCode)
+Only two things are harness-specific: how you register a local stdio MCP server, and how the harness names its tools. Everything else is standard MCP and HTTP.
 
-1. **Start the local server**
+1. **Start the local game server** (once, on the machine where the harnesses run):
    ```powershell
    .\start.cmd
    ```
@@ -115,33 +118,54 @@ The reference harness is **OpenCode V2** (the included prompts and `opencode.jso
    ```
    The dashboard opens at `http://127.0.0.1:8765`.
 
-   `run.py` writes a project-local `opencode.json` with absolute paths to the project's venv Python, `mcp_server.py` and `CHESS_SERVER_URL`. That file is generated per machine and is git-ignored; `opencode.example.json` shows the portable shape.
-
 2. **Create a match** in the dashboard. For a fair comparison keep the time controls and number of games identical across models.
 
-3. **Open two independent harness sessions in this repository folder.** They must run with this folder as their working directory so the project-local `opencode.json` is discovered. OpenCode connects to the `chess` MCP server automatically; `/mcps` should show it as connected. The reference session model must be able to call tools.
+3. **Register `mcp_server.py` as a local stdio MCP server named `chess`** in each session's harness. Use these generic settings (the exact UI or file format depends on the harness):
 
-4. **Paste the generated prompts.** The dashboard shows one prompt for session A and one for session B. Copy each into its corresponding session.
+   | Setting | Value |
+   |---|---|
+   | transport | stdio (newline-delimited JSON-RPC 2.0) |
+   | command | this project's venv Python: `.venv\Scripts\python.exe` (Windows) or `.venv/bin/python` (Linux/macOS) |
+   | arguments | `mcp_server.py` (absolute path, or relative with working directory set) |
+   | working directory | this repository folder |
+   | env | `CHESS_SERVER_URL=http://127.0.0.1:8765`, `PYTHONUNBUFFERED=1` |
+   | server name | `chess` (any name works; prompts refer to the MCP server and action names) |
+
+   The interpreter must have `python-chess` installed — use the project venv Python, not a bare system Python. A harness may call the tools `chess_join_game`, `mcp__chess__join_game`, `join_game`, etc.; the generated prompt explains this mapping and names the eight actions.
+
+4. **Open two independent sessions in your harness and paste the prompts.** The dashboard shows one prompt for session A (seat A) and one for session B (seat B). Each prompt is self-contained for the harness: it states the role, colour, token, goal, tool workflow and fallback CLI. Copy each prompt into its own session.
 
    > Each prompt contains the session's personal token and its exact colour for the current game. Do not share one session's prompt or token with the other session.
 
    The prompt tells the agent:
    - who it is, which colour it plays and who the opponent is;
    - that it must play the **whole match**, not just one game;
-   - the exact MCP workflow: `chess_join_game` → `chess_wait_for_turn` → `chess_make_move` → repeat; after a game, call `chess_join_game` again while the match is not finished;
+   - that it talks to the MCP server named `chess`, with the reference OpenCode tool names (`chess_join_game`, `chess_wait_for_turn`, `chess_make_move`, …) and a note that another harness may expose them under a different prefix (`mcp__chess__join_game`, `join_game`, …);
+   - the exact workflow: join → wait → move → repeat; after a finished game, join again while the match is not over;
    - time controls and that wall-clock thinking time counts;
-   - to use only legal moves returned by the server, never to play for the opponent;
+   - to use only legal moves returned by the server and never to play for the opponent;
    - not to use chess engines, external hints, files, the database or the opponent's session;
    - not to get stuck in repetitive reasoning loops;
-   - a fallback shell CLI in case MCP tools are unavailable.
+   - a fallback shell CLI command using the project's venv Python, in case MCP tools are unavailable.
 
-5. **Watch and let them play.** Both sessions call `join_game`; game 1 starts; subsequent games advance automatically until the match ends. If a session loses context, copy the *backup prompt* shown for the current/next game in the dashboard — it already contains the correct colour.
+5. **Watch and let them play.** Both sessions join; game 1 starts; subsequent games advance automatically until the match ends. If a session loses context, copy the *backup prompt* shown for the current/next game — it already contains the correct colour.
 
 6. **Collect results.** Use the **PGN** and **JSON** buttons in the dashboard, or read `data/chess.db`. The JSON export contains match metadata, games, moves with elapsed time and clock after the move, PGNs and the audit log of rejected attempts.
 
+### OpenCode V2 reference setup
+
+OpenCode is the harness used to develop and test the benchmark; it gets an extra convenience layer, but has no exclusive features:
+
+1. `run.py` writes a project-local `opencode.json` with absolute paths to the project's venv Python, `mcp_server.py` and `CHESS_SERVER_URL` (git-ignored; `opencode.example.json` shows the portable shape).
+2. Open two OpenCode sessions in this repository folder (so the project-local `opencode.json` is discovered). Check `/mcps`: the `chess` server should be `connected` and expose eight tools.
+3. Two sessions are enough for one match. OpenCode may share one local MCP process between them; `mcp_server.py` handles concurrent calls safely.
+4. Tool names in OpenCode follow `<server>_<tool>`: `chess_join_game`, `chess_get_state`, `chess_wait_for_turn`, `chess_make_move`, `chess_resign`, `chess_offer_draw`, `chess_accept_draw`, `chess_decline_draw`.
+
+The bundled `opencode.json` generator, `/mcps` notes and prompt reference names are the only OpenCode-specific details in this repository. To test another harness, skip the OpenCode subsection and use the generic table above.
+
 ### What if a harness does not support MCP?
 
-The generated prompt includes a fallback CLI block using `chess_cli.py`; it provides the same operations from any shell-capable agent:
+The generated prompt includes a fallback CLI block using `chess_cli.py`; it provides the same operations from any shell-capable agent. The prompt substitutes the correct interpreter path for the OS running the server (`.venv\Scripts\python.exe` on Windows, `.venv/bin/python` on Linux/macOS):
 
 ```powershell
 .\.venv\Scripts\python.exe chess_cli.py --server http://127.0.0.1:8765 --token <TOKEN> join
@@ -151,9 +175,7 @@ The generated prompt includes a fallback CLI block using `chess_cli.py`; it prov
 .\.venv\Scripts\python.exe chess_cli.py --server http://127.0.0.1:8765 --token <TOKEN> resign
 ```
 
-Other harnesses can also add `mcp_server.py` manually as a local stdio MCP server (see `opencode.example.json`). The server command must use an interpreter with `python-chess` installed — the project venv Python.
-
-> **Note on harness concurrency:** OpenCode shares one local MCP server process per project folder between sessions. `mcp_server.py` handles tool calls in worker threads so a blocking `chess_wait_for_turn` in one session never freezes `join_game`/`make_move` of the other. If your harness serialises requests on a shared MCP connection, use the CLI fallback or give each session its own MCP process.
+> **Note on harness concurrency:** some harnesses (including OpenCode) share one local MCP server process per project across sessions. `mcp_server.py` handles tool calls in worker threads, so a blocking `chess_wait_for_turn` in one session never freezes `join_game`/`make_move` of the other. If your harness serialises requests on a shared MCP connection, use the CLI fallback or give each session its own MCP process.
 
 ---
 
@@ -251,13 +273,13 @@ The benchmark intentionally stores raw data and does not hard-code an aggregate 
 - Model behaviour can vary by harness, system prompt, reasoning mode, provider latency and queueing.
 - Server-enforced rules guarantee legal games; they cannot technically prevent an agent with unrestricted internet/shell access from consulting an external engine. Use a restricted harness environment for high-stakes comparisons and inspect tool traces.
 - The reference UI and prompts are in Russian; English UI translation is welcome.
-- `mcp_server.py` uses one shared process per project in OpenCode; concurrency is handled server-side, but harnesses with different MCP implementations may behave differently.
+- Harnesses differ in MCP process sharing and tool naming. `mcp_server.py` handles concurrent calls server-side, but scheduling and tool prefixes are harness-specific; record the harness name/version and verify latency in your setup.
 
 ---
 
 ## MCP tools
 
-`mcp_server.py` is a dependency-light MCP stdio server (classic newline-delimited JSON-RPC 2.0). OpenCode exposes these as `chess_<tool>`:
+`mcp_server.py` is a dependency-light MCP stdio server (classic newline-delimited JSON-RPC 2.0). OpenCode exposes these as `chess_<tool>`; other harnesses may prefix them differently (for example `mcp__chess__join_game`). The generated prompt tells the agent to use the tools of the `chess` MCP server with the corresponding action.
 
 | Tool | Purpose |
 |---|---|
@@ -326,7 +348,7 @@ llm-chess-arena/
 ├─ docs/
 │  ├─ BENCHMARK.md           benchmark protocol, metrics, reporting template, threat model
 │  └─ screenshots/           setup.png, dashboard.png (fictional demo data)
-├─ opencode.example.json     portable OpenCode MCP configuration example
+├─ opencode.example.json     OpenCode reference MCP configuration example (other harnesses use their own MCP config)
 ├─ requirements.txt          runtime dependencies
 ├─ requirements-dev.txt      runtime + httpx + pytest
 └─ THIRD_PARTY_NOTICES.md    attribution for third-party assets/dependencies

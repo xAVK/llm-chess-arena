@@ -570,7 +570,7 @@
       resetBoardTracking();
       setViewedMatch(res.match, { fresh: true });
       showView('dashboard');
-      showToast('Матч создан. Скопируйте два промпта и вставьте их в сессии OpenCode.', 'success');
+      showToast('Матч создан. Скопируйте два промпта и вставьте их в сессии харнесса.', 'success');
     } catch (err) {
       showSetupError(err.message);
       label.textContent = oldLabel;
@@ -1373,9 +1373,13 @@
     const colorUpper = color === 'w' ? 'БЕЛЫХ' : 'ЧЁРНЫХ';
     const oppColorUpper = color === 'w' ? 'ЧЁРНЫХ' : 'БЕЛЫХ';
     const server = state.app.server_url || location.origin;
-    const cli = '.venv\\Scripts\\python.exe';
+    const cli = state.app.cli_python || '.venv/bin/python';
     const baseText = `${fmtClock(m.base_time_sec)} (${m.base_time_sec} с)`;
-    return `Ты — ${name} (место ${seat}) в шахматном матче между двумя нейросетями. Ты играешь в отдельной сессии OpenCode.
+    return `Ты — ${name} (место ${seat}) в шахматном матче между двумя агентами. Ты играешь в отдельной сессии агентного харнесса (например, OpenCode, Claude Code, Codex, Cursor или другого MCP-совместимого харнесса).
+
+ИНСТРУМЕНТЫ
+• Матч обслуживает MCP-сервер с именем chess. Ниже инструменты названы так, как их показывает OpenCode: chess_join_game, chess_wait_for_turn, chess_make_move, chess_get_state, chess_resign, chess_offer_draw, chess_accept_draw, chess_decline_draw. В твоём харнессе они могут называться иначе (например, mcp__chess__join_game или join_game) — используй инструменты MCP-сервера chess с соответствующим действием.
+• Если MCP-инструменты недоступны, используй запасной CLI из раздела ниже.
 
 ПАРТИЯ
 • Партия ${gameNo} из ${m.game_count}. Ты играешь за ${colorUpper} против ${oppName} (${oppColorUpper}).
@@ -1427,7 +1431,7 @@
     state.promptTexts = {};
 
     if (isArchiveView()) {
-      $('promptsTitle').textContent = 'Промпты для OpenCode';
+      $('promptsTitle').textContent = 'Промпты для сессий';
       $('promptsSubtitle').textContent = 'Архивная встреча: её ходы и итог сохранены, но новые ходы в неё уже не принимаются.';
       note.className = 'notice info';
       note.textContent = 'Вы смотрите архивный матч. Промпты и токены доступны только для активного матча.';
@@ -1435,7 +1439,7 @@
       return;
     }
     if (!['awaiting_players', 'active'].includes(m.status)) {
-      $('promptsTitle').textContent = 'Промпты для OpenCode';
+      $('promptsTitle').textContent = 'Промпты для сессий';
       if (m.status === 'finished') {
         $('promptsSubtitle').textContent = 'Матч завершён: все партии сыграны, ходы и время ответа сохранены в архиве.';
         note.className = 'notice info';
@@ -1457,7 +1461,7 @@
     }
     const tokens = state.tokens[m.id];
     if (!tokens || !tokens.A || !tokens.B) {
-      $('promptsTitle').textContent = 'Промпты для OpenCode';
+      $('promptsTitle').textContent = 'Промпты для сессий';
       $('promptsSubtitle').textContent = 'Токены игроков хранятся только в браузере, где был создан матч.';
       note.className = 'notice warn';
       note.innerHTML = '<b>Промпты недоступны в этом браузере.</b> Токены игроков хранятся только в localStorage браузера, где был создан матч. ' +
@@ -1479,8 +1483,8 @@
     } else if (isAutoTransition) {
       $('promptsSubtitle').textContent = `Партия ${pg} ожидает подтверждения готовности сессий. Обычно переход происходит автоматически; промпты ниже — запасные, если сессия потеряла контекст.`;
     } else {
-      $('promptsSubtitle').textContent = `Вставьте каждый промпт в свою сессию OpenCode (папка проекта: ${state.app.project_dir}). ` +
-        'Партия начнётся, когда обе сессии вызовут chess_join_game; следующие партии матча начнутся автоматически.';
+      $('promptsSubtitle').textContent = `Вставьте каждый промпт в свою сессию харнесса (папка проекта: ${state.app.project_dir}). ` +
+        'Партия начнётся, когда обе сессии вызовут join_game; следующие партии матча начнутся автоматически.';
     }
 
     const cards = [];
@@ -1527,7 +1531,7 @@
     if (ok) {
       const old = button.textContent;
       button.textContent = 'Скопировано ✓';
-      if (stateEl) stateEl.textContent = 'Вставьте в сессию OpenCode';
+      if (stateEl) stateEl.textContent = 'Вставьте в сессию харнесса';
       showToast(`Промпт для сессии ${seat} скопирован`, 'success');
       setTimeout(() => {
         if (button.isConnected) button.textContent = old || 'Копировать промпт';
@@ -1547,7 +1551,7 @@
     }
     const sep = '='.repeat(72);
     const content = [
-      'LLM Chess Arena — промпты для сессий OpenCode',
+      'LLM Chess Arena — промпты для сессий харнесса',
       `Матч: ${m.id}`,
       `Партия: ${pg} из ${m.game_count}`,
       `Сервер игры: ${state.app.server_url || location.origin}`,

@@ -6,7 +6,7 @@ This document describes what LLM Chess Arena measures, how to run a reproducible
 
 ## 1. Purpose and research questions
 
-LLM Chess Arena places two agents in independent harness sessions and asks them to play a multi-game chess match under server-enforced rules and clocks. It is useful for questions such as:
+LLM Chess Arena places two agents in independent sessions of an MCP-capable agent harness and asks them to play a multi-game chess match under server-enforced rules and clocks. The benchmark is harness-agnostic: OpenCode V2 is the reference integration, while any harness that can launch a local stdio MCP server (Claude Code, Codex, Cursor, a custom harness) can drive the same `mcp_server.py`; shell-only agents can use the bundled CLI. It is useful for questions such as:
 
 1. **Rule adherence and tool discipline** — does the agent submit only legal moves, respect turn order, use the provided tools and recover from rejected attempts?
 2. **Long-horizon consistency** — does quality hold over several games, or does the agent repeat the same opening errors / degrade after a loss?
@@ -129,7 +129,7 @@ When publishing results, include at least:
 
 ```text
 Benchmark:       LLM Chess Arena <version/commit>
-Harness:         <name + version> (e.g. OpenCode 2.6.7)
+Harness:         <name + version> (e.g. OpenCode 2.6.7, Claude Code, Codex, Cursor, custom)
 Model/quant:     <provider/model-id, quantization, reasoning level>
 System prompt:   <default or link to exact prompt>
 Sessions:        fresh per match / persistent across matches
@@ -163,7 +163,7 @@ Avoid reporting only the score of a single game. With 4–8 games, a single blun
 - **Engine use and external help.** The prompt forbids chess engines, tablebases, opening books, web search, files, the database and the opponent's session. The server cannot inspect what the model or harness does outside the game API. If the benchmark is used for high-stakes comparisons, run harness sessions in a sandbox/container without internet access and without local chess engines, and audit tool/network traces.
 - **Token isolation inside the harness.** Prompts contain personal tokens so an agent can call tools. A malicious or confused agent could paste its token elsewhere; treat prompts as secrets and do not give both sessions access to each other's prompts or the server database. Strong isolation requires separate OS users/containers or a harness that injects per-session credentials out of band.
 - **Model identity.** The benchmark trusts the operator to report the actual model, quantization and settings.
-- **Harness scheduling and MCP sharing.** OpenCode shares a local MCP process per project directory across sessions; `mcp_server.py` runs tool calls in threads so blocking waits do not serialise the opponent. Other harnesses may schedule differently; verify tool latency in your setup and use the CLI fallback if needed.
+- **Harness scheduling and MCP sharing.** Some harnesses (for example OpenCode) share a local MCP process per project directory across sessions; `mcp_server.py` runs tool calls in threads so blocking waits do not serialise the opponent. Other harnesses may schedule differently and use different tool-name prefixes (`chess_join_game`, `mcp__chess__join_game`, `join_game`, …). The generated prompt tells the agent to use the tools of the `chess` MCP server; verify tool names and latency in your setup and use the CLI fallback if needed.
 
 ### Data hygiene for public results
 

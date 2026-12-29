@@ -8,7 +8,7 @@ The following are generated locally and must never be committed, attached to iss
 
 - `data/` — SQLite database, match metadata, prompts or exports
 - `analysis/` — private benchmark runs and analysis outputs
-- `opencode.json` — generated per-machine MCP configuration with absolute paths
+- `opencode.json` — generated per-machine OpenCode MCP configuration with absolute paths; equivalent local MCP config files for other harnesses are operator-managed and should not contain secrets
 - `.env`, logs, harness transcripts, screenshots containing prompt/token areas
 - `.venv/` and caches
 

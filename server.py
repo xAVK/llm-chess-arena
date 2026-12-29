@@ -89,6 +89,8 @@ def create_app(game_arena: Arena | None = None) -> FastAPI:
     app_info = {
         "project_dir": str(BASE_DIR),
         "python_exe": sys.executable,
+        "cli_python": ".venv\\Scripts\\python.exe" if os.name == "nt" else ".venv/bin/python",
+        "platform": sys.platform,
         "server_url": _server_url(),
         "max_wait_sec": MAX_WAIT_SECONDS,
     }
